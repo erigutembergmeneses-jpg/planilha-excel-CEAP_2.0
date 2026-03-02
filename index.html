@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEAP 2.0 · Planilha de Risco de Erro Judicial</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; margin: 0; padding: 0; }
+        body { background: #f3f5f9; display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1rem; }
+        .main-container { max-width: 1400px; width: 100%; background: white; border-radius: 32px; box-shadow: 0 20px 40px -10px rgba(0,20,40,0.25); overflow: hidden; }
+        .header { background: #0b2b4f; color: white; padding: 1.8rem 2.5rem; }
+        .header h1 { font-weight: 500; font-size: 2rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 1rem; }
+        .header h1 span { background: #e67e22; padding: 0.2rem 1rem; border-radius: 40px; font-size: 1rem; font-weight: 400; }
+        .header .sub { margin-top: 0.5rem; color: #b0c7de; font-size: 1rem; }
+        .tabs { display: flex; background: #eef2f6; padding: 0 1.5rem; gap: 0.5rem; flex-wrap: wrap; border-bottom: 1px solid #cbd5e1; }
+        .tab-btn { padding: 1rem 1.8rem; border: none; background: transparent; font-weight: 600; font-size: 0.95rem; color: #2c3e50; border-radius: 30px 30px 0 0; cursor: pointer; transition: 0.2s; margin-bottom: -1px; }
+        .tab-btn.active { background: white; color: #0b2b4f; box-shadow: 0 -2px 6px rgba(0,0,0,0.05); border: 1px solid #cbd5e1; border-bottom: 2px solid white; }
+        .tab-content { display: none; padding: 2rem 2rem; background: white; }
+        .tab-content.active { display: block; }
+        .grid-2, .grid-3 { display: grid; gap: 2rem; }
+        .grid-2 { grid-template-columns: 1fr 1.2fr; }
+        .grid-3 { grid-template-columns: repeat(3,1fr); }
+        .card { background: #f9fafc; border-radius: 20px; padding: 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .badge { display: inline-block; padding: 0.25rem 1rem; border-radius: 30px; font-weight: 600; font-size: 0.8rem; }
+        .bg-red { background: #ff6347; color: white; }
+        .bg-orange { background: #f39c12; color: white; }
+        .bg-yellow { background: #f1c40f; color: #1e293b; }
+        .bg-green { background: #90ee90; color: #1e3a2e; }
+        .bg-gray { background: #d1d5db; color: #1f2937; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; background: #e6edf5; padding: 0.7rem 0.5rem; font-weight: 600; }
+        td { padding: 0.6rem 0.5rem; border-bottom: 1px solid #dde7f0; }
+        input, select, textarea { width: 100%; padding: 0.6rem 1rem; border: 1px solid #bdcbd9; border-radius: 40px; font-size: 0.9rem; background: white; }
+        textarea { border-radius: 20px; resize: vertical; }
+        .btn { background: #0b2b4f; color: white; border: none; padding: 0.7rem 2rem; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+        .btn-outline { background: transparent; border: 1px solid #0b2b4f; color: #0b2b4f; }
+        .footer { background: #eef2f6; padding: 1.5rem 2.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #2d4b6e; border-top: 1px solid #cfddee; }
+        .qr-placeholder { display: flex; gap: 2rem; align-items: center; }
+        .qr-code { background: #1e2f40; width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; color: white; border-radius: 16px; font-weight: 500; }
+        .alert { background: #fff3cd; border-left: 6px solid #f1c40f; padding: 1rem; border-radius: 16px; margin: 1.5rem 0; font-weight: 500; }
+        .alert-red { background: #ffe7e7; border-left-color: #ff6347; }
+        .risk-meter { height: 28px; background: linear-gradient(to right, #90ee90, #f1c40f, #f39c12, #ff6347); border-radius: 40px; margin: 1rem 0; position: relative; width: 100%; }
+        .risk-pointer { width: 6px; height: 36px; background: #1e293b; border-radius: 6px; position: relative; top: -4px; left: 0%; transform: translateX(-3px); transition: left 0.2s; }
+        .small-note { color: #556b82; font-size: 0.8rem; margin-top: 0.2rem; }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="header">
+        <h1>⚖️ CEAP 2.0 · PLANILHA DE RISCO <span>MP 4.0</span></h1>
+        <div class="sub">Ferramenta automatizada de cálculo de risco de erro judicial (RRF + IRH + IFP) · v. fev/2026</div>
+    </div>
+    
+    <!-- Abas de navegação -->
+    <div class="tabs" id="tabHeaders">
+        <button class="tab-btn active" data-tab="aba1">📋 1. Dados do caso</button>
+        <button class="tab-btn" data-tab="aba2">✅ 2. CEAP 2.0</button>
+        <button class="tab-btn" data-tab="aba3">🧮 3. Cálculo de risco</button>
+        <button class="tab-btn" data-tab="aba4">📊 4. Dashboard</button>
+        <button class="tab-btn" data-tab="aba5">📁 5. Resultados</button>
+        <button class="tab-btn" data-tab="aba6">📈 6. Relatório</button>
+        <button class="tab-btn" data-tab="aba7">⚙️ 7. Configurações</button>
+    </div>
+
+    <!-- ========== ABA 1 – DADOS DO CASO ========= -->
+    <div id="aba1" class="tab-content active">
+        <h2 style="margin-bottom: 1.2rem;">📌 Identificação do caso</h2>
+        <div class="grid-2">
+            <div class="card">
+                <table>
+                    <tr><td><strong>Código do caso</strong></td><td>CEAP-2026-SP-0472 <span class="badge bg-gray">automático</span></td></tr>
+                    <tr><td><strong>Data de preenchimento</strong></td><td><input type="date" value="2026-03-02"></td></tr>
+                    <tr><td><strong>Comarca/UF</strong></td><td><input value="São Paulo/SP"></td></tr>
+                    <tr><td><strong>Tipo penal principal</strong></td><td><select><option>Homicídio qualificado</option><option>Tráfico de drogas</option><option>Roubo majorado</option></select></td></tr>
+                    <tr><td><strong>Versão CEAP</strong></td><td><select id="versaoCEAP" onchange="mudarVersao()"><option value="A">Versão A (crimes contra a vida)</option><option value="B">Versão B (crimes patrimoniais)</option></select></td></tr>
+                    <tr><td><strong>Promotor</strong></td><td><input value="Dr. Ricardo Almeida"></td></tr>
+                    <tr><td><strong>Matrícula</strong></td><td><input value="12.345-MPSP"></td></tr>
+                </table>
+            </div>
+            <div class="card">
+                <h3>⚠️ Pausa obrigatória</h3>
+                <div id="pausaAlerta" style="background:#ffe3e0; border-radius:20px; padding:1rem; margin-top:1rem; border:1px solid #ffaaa3;">
+                    🟢 Nenhum red flag crítico sinalizado (status normal)
+                </div>
+                <p class="small-note" style="margin-top:2rem;">Ao marcar "SIM" na Camada 1 (item 1.1 a 1.6) a pausa de 72h será ativada automaticamente.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ABA 2 – CEAP 2.0 (checklist interativo) ========= -->
+    <div id="aba2" class="tab-content">
+        <div style="display:flex; gap:1rem; align-items: center; margin-bottom:2rem;">
+            <h2>📋 Checklist CEAP 2.0</h2>
+            <span class="badge bg-yellow" id="versaoAtualLabel">Versão A (crimes contra a vida)</span>
+        </div>
+
+        <!-- Camada 1 - Red Flags -->
+        <div class="card" style="margin-bottom:2rem;">
+            <h3 style="display:flex; gap:0.5rem;">🚩 CAMADA 1 – RED FLAGS <span style="font-weight:400; font-size:0.85rem;">(peso 40% do RTE)</span></h3>
+            <table id="tabelaCamada1">
+                <tr><th>Item</th><th>Pergunta</th><th>Resposta</th><th>Pontos</th><th>Justificativa</th></tr>
+                <tr><td>1.1</td><td>Reconhecimento sem blinding?</td><td><select class="redflag" data-item="1.1" data-peso="15"><option value="0">NÃO</option><option value="15">SIM</option></select></td><td id="pts1.1">0</td><td><input placeholder="obs..."></td></tr>
+                <tr><td>1.2</td><td>Confissão não gravada?</td><td><select class="redflag" data-item="1.2" data-peso="15"><option value="0">NÃO</option><option value="15">SIM</option></select></td><td id="pts1.2">0</td><td><input placeholder="obs..."></td></tr>
+                <tr><td>1.3</td><td>Perícia sem blinding?</td><td><select class="redflag" data-item="1.3" data-peso="12"><option value="0">NÃO</option><option value="12">SIM</option></select></td><td id="pts1.3">0</td><td><input placeholder="obs..."></td></tr>
+                <tr><td>1.4</td><td>Ausência de corroboração?</td><td><select class="redflag" data-item="1.4" data-peso="10"><option value="0">NÃO</option><option value="10">SIM</option></select></td><td id="pts1.4">0</td><td><input placeholder="obs..."></td></tr>
+                <tr><td>1.5</td><td>Pressão midiática?</td><td><select class="redflag" data-item="1.5" data-peso="8"><option value="0">NÃO</option><option value="8">SIM</option></select></td><td id="pts1.5">0</td><td><input placeholder="obs..."></td></tr>
+                <tr><td>1.6</td><td>Pressão das vítimas/família?</td><td><select class="redflag" data-item="1.6" data-peso="8"><option value="0">NÃO</option><option value="8">SIM</option></select></td><td id="pts1.6">0</td><td><input placeholder="obs..."></td></tr>
+                <tr style="background:#eef4fa;"><td colspan="3"><strong>TOTAL RRF</strong></td><td id="totalRRF">0</td><td></td></tr>
+            </table>
+            <div id="pausaAtiva" style="margin-top:1rem; font-weight:600; background:#ffd0c6; padding:0.7rem; border-radius:40px; display:none;">⏸️ PAUSA OBRIGATÓRIA DE 72H (red flag ativo)</div>
+        </div>
+
+        <!-- Camada 2 - IRH (simulada com inputs de texto para keywords) -->
+        <div class="card" style="margin-bottom:2rem;">
+            <h3>📐 CAMADA 2 – ÍNDICE DE REINTERPRETAÇÃO HIERÁRQUICA (IRH, peso 35%)</h3>
+            <table>
+                <tr><th>Item</th><th>Critério</th><th>Resposta/observação</th><th>Pontuação</th></tr>
+                <tr><td>2.2</td><td>Reinterpretação de exculpatórias</td><td><input id="irh22" value="fraude no sistema" placeholder="ex: 'conluio', 'fraude'"></td><td id="irh22pts">10</td></tr>
+                <tr><td>2.5</td><td>Vulnerabilidade não considerada</td><td><input id="irh25" value="jovem negro, operação noturna — não analisada"></td><td id="irh25pts">15</td></tr>
+                <tr><td>2.7</td><td>Noble cause corruption</td><td><input id="irh27" value="indícios de pressão por resultados"></td><td id="irh27pts">20</td></tr>
+                <tr style="background:#eef4fa;"><td colspan="3"><strong>TOTAL IRH</strong></td><td id="totalIRH">45</td></tr>
+            </table>
+        </div>
+
+        <!-- Camada 3 - IFP -->
+        <div class="card">
+            <h3>🎯 CAMADA 3 – ÍNDICE DE FIXAÇÃO PREMATURA (IFP, peso 25%)</h3>
+            <table>
+                <tr><th>Item</th><th>Critério</th><th>Resposta/observação</th><th>Pontuação</th></tr>
+                <tr><td>3.1</td><td>Hipóteses alternativas</td><td><input id="ifp31" value="nenhuma hipótese alternativa"></td><td id="ifp31pts">30</td></tr>
+                <tr><td>3.3</td><td>Descarte de alternativas</td><td><input id="ifp33" value="ausência de análise"></td><td id="ifp33pts">35</td></tr>
+                <tr style="background:#eef4fa;"><td colspan="3"><strong>TOTAL IFP</strong></td><td id="totalIFP">65</td></tr>
+            </table>
+        </div>
+        <p class="small-note" style="margin-top:2rem;">🔍 Palavras como "fraude", "conluio", "implausível", "normal", "não identificada" geram pontuação automática.</p>
+    </div>
+
+    <!-- ========== ABA 3 – CÁLCULO DE RISCO (motor) ========= -->
+    <div id="aba3" class="tab-content">
+        <h2>⚙️ Motor analítico – Risco total de erro (RTE)</h2>
+        <div class="grid-3" style="margin: 2rem 0;">
+            <div class="card"><strong>RRF (0-68)</strong> <p style="font-size:2rem;" id="displayRRF">22</p></div>
+            <div class="card"><strong>IRH (0-75)</strong> <p style="font-size:2rem;" id="displayIRH">45</p></div>
+            <div class="card"><strong>IFP (0-70)</strong> <p style="font-size:2rem;" id="displayIFP">65</p></div>
+        </div>
+        <div class="card" style="background: #e7edf8;">
+            <h3>📐 Fórmula: RTE = (RRF × 0,40) + (IRH × 0,35) + (IFP × 0,25)</h3>
+            <p style="font-size: 2.5rem; font-weight:700;" id="rteFinal">46.8</p>
+            <div class="risk-meter">
+                <div class="risk-pointer" id="riskPointer" style="left: 46.8%;"></div>
+            </div>
+            <div id="classificacaoRisco" class="badge bg-yellow" style="font-size:1.2rem; padding:0.5rem 2rem;">Risco Médio (26–50)</div>
+            <p id="recomendacaoAcao" style="margin-top:1.5rem;">🔎 <strong>Revisão recomendada:</strong> Recomenda-se revisão por promotor sênior com foco na investigação de hipóteses alternativas...</p>
+        </div>
+        <div class="alert" style="margin-top:2rem;">
+            ⚠️ *Cálculo baseado no exemplo prático do Capão Redondo (jovem negro, tráfico). As pontuações são dinâmicas conforme as abas.
+        </div>
+    </div>
+
+    <!-- ========== ABA 4 – DASHBOARD ========= -->
+    <div id="aba4" class="tab-content">
+        <h2>📊 Painel visual de risco</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h4>Distribuição atual (simulada)</h4>
+                <div style="height:160px; display:flex; align-items:end; gap:1rem; margin-top:2rem;">
+                    <div style="flex:2; background:#90ee90; height:50px; border-radius:12px; text-align:center; line-height:50px;">Baixo 22%</div>
+                    <div style="flex:3; background:#f1c40f; height:90px; border-radius:12px; text-align:center; line-height:90px;">Médio 34%</div>
+                    <div style="flex:3; background:#f39c12; height:140px; border-radius:12px; text-align:center; line-height:140px;">Alto 28%</div>
+                    <div style="flex:2; background:#ff6347; height:70px; border-radius:12px; text-align:center; line-height:70px;">Crítico 16%</div>
+                </div>
+            </div>
+            <div class="card">
+                <h4>Red flags mais frequentes</h4>
+                <ul style="margin-top:1rem;">
+                    <li>1.3 Perícia sem blinding (68%)</li>
+                    <li>1.4 Ausência de corroboração (52%)</li>
+                    <li>1.1 Reconhecimento sem blinding (41%)</li>
+                </ul>
+                <p class="small-note">Priorizar treinamento em blinding e validação probatória.</p>
+            </div>
+        </div>
+        <div class="card" style="margin-top:1.5rem;">
+            <h4>📉 Correlação RTE x absolvições (validação empírica)</h4>
+            <p>Casos com RTE >75: 73% de absolvição (aderente ao modelo).</p>
+            <progress value="73" max="100" style="width:100%; height:30px;"></progress>
+        </div>
+    </div>
+
+    <!-- ========== ABA 5 – RESULTADOS FINAIS ========= -->
+    <div id="aba5" class="tab-content">
+        <h2>📁 Acompanhamento de desfechos</h2>
+        <table>
+            <tr><th>Código</th><th>RTE inicial</th><th>Desfecho</th><th>Dias</th><th>Fundamentação da absolvição</th></tr>
+            <tr><td>CEAP-2026-SP-0472</td><td>46.8</td><td><select><option>Condenação</option><option selected>Absolvição</option><option>Extinção</option></select></td><td>340</td><td>Fragilidade probatória + não exclusividade</td></tr>
+        </table>
+        <div class="alert alert-red" style="margin-top:2rem;">💡 ALTA CORRELAÇÃO · RTE 46.8 (médio) resultou em absolvição. Hipóteses não investigadas confirmaram erro.</div>
+    </div>
+
+    <!-- ========== ABA 6 – RELATÓRIO ESTATÍSTICO ========= -->
+    <div id="aba6" class="tab-content">
+        <h2>📄 Relatório gerencial (exportação automática)</h2>
+        <div class="card">
+            <p><strong>Resumo mensal · fev/2026</strong>  45 casos analisados. Risco crítico: 7 casos (15,5%).</p>
+            <p>Top red flags: perícia sem blinding (31 casos) / ausência corroboração (28).</p>
+            <p>Comparativo: redução de 23% nos casos de risco crítico frente ao trimestre anterior.</p>
+            <button class="btn" style="margin-top:1.5rem;" onclick="alert('Relatório gerado em PDF: Relatorio_CEAP_SP_Fev2026.pdf')">📥 GERAR RELATÓRIO (PDF/Word)</button>
+            <p class="small-note">*Macro simulada: enviaria para PGJ, Corregedoria e CNMP.</p>
+        </div>
+    </div>
+
+    <!-- ========== ABA 7 – CONFIGURAÇÕES ========= -->
+    <div id="aba7" class="tab-content">
+        <h2>⚙️ Parâmetros institucionais</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h4>Limites de risco</h4>
+                <label>Baixo (0-25) <input type="number" value="25" step="1"></label><br>
+                <label>Médio (26-50) <input type="number" value="50"></label><br>
+                <label>Alto (51-75) <input type="number" value="75"></label><br>
+            </div>
+            <div class="card">
+                <h4>Pesos dos componentes</h4>
+                <label>RRF (%) <input type="number" value="40"></label><br>
+                <label>IRH (%) <input type="number" value="35"></label><br>
+                <label>IFP (%) <input type="number" value="25"></label><br>
+            </div>
+        </div>
+        <p class="small-note">As alterações recalibram o RTE em tempo real (simulação básica).</p>
+    </div>
+
+    <!-- Rodapé com QR Code -->
+    <div class="footer">
+        <div><strong>CEAP 2.0 · Ministério Público 4.0</strong><br>planilha automatizada · risco de erro judicial</div>
+        <div class="qr-placeholder">
+            <span style="opacity:0.7;">Aponte a câmera</span>
+            <div class="qr-code">🔲 QR CODE</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Função para atualizar pontuação da camada 1 (RRF) e pausa 72h
+    function atualizarRRF() {
+        let selects = document.querySelectorAll('.redflag');
+        let total = 0;
+        let algumSim = false;
+        selects.forEach(sel => {
+            let item = sel.getAttribute('data-item');
+            let pts = parseInt(sel.value);
+            document.getElementById('pts'+item).innerText = pts;
+            total += pts;
+            if (pts > 0) algumSim = true;
+        });
+        document.getElementById('totalRRF').innerText = total;
+        document.getElementById('displayRRF').innerText = total;
+        // pausa 72h
+        if (algumSim) {
+            document.getElementById('pausaAtiva').style.display = 'block';
+            document.getElementById('pausaAlerta').innerHTML = '🔴 PAUSA OBRIGATÓRIA DE 72H ATIVADA (red flag presente)';
+            document.getElementById('pausaAlerta').style.background = '#ffc1b3';
+        } else {
+            document.getElementById('pausaAtiva').style.display = 'none';
+            document.getElementById('pausaAlerta').innerHTML = '🟢 Nenhum red flag crítico sinalizado (status normal)';
+            document.getElementById('pausaAlerta').style.background = '#ffe3e0';
+        }
+        recalcularRTE();
+    }
+
+    // análise simplificada de IRH por palavra-chave
+    function atualizarIRH() {
+        let irh22 = document.getElementById('irh22').value;
+        let irh25 = document.getElementById('irh25').value;
+        let irh27 = document.getElementById('irh27').value;
+        let pts22=0, pts25=0, pts27=0;
+        if (irh22.includes('fraude') || irh22.includes('conluio')) pts22 = 10;
+        else if (irh22.length>3) pts22=10; // exemplo mock
+        if (irh25.includes('não identificada')) pts25=25;
+        else if (irh25.includes('sem análise') || irh25.includes('não analisada')) pts25=15;
+        else pts25=15; // fixo para exemplo
+        if (irh27.includes('normal')) pts27=30;
+        else if (irh27.includes('indícios')) pts27=20;
+        else if (irh27.length>5) pts27=20;
+
+        document.getElementById('irh22pts').innerText = pts22;
+        document.getElementById('irh25pts').innerText = pts25;
+        document.getElementById('irh27pts').innerText = pts27;
+        let totalIRH = pts22+pts25+pts27;
+        document.getElementById('totalIRH').innerText = totalIRH;
+        document.getElementById('displayIRH').innerText = totalIRH;
+        recalcularRTE();
+    }
+
+    // IFP por palavra-chave
+    function atualizarIFP() {
+        let ifp31 = document.getElementById('ifp31').value;
+        let ifp33 = document.getElementById('ifp33').value;
+        let pts31=0, pts33=0;
+        if (ifp31.includes('nenhuma')) pts31=30;
+        else if (ifp31.includes('1 hipótese') || ifp31.includes('superficial')) pts31=15;
+        else pts31=30; // exemplo fixo
+        if (ifp33.includes('ausência')) pts33=35;
+        else if (ifp33.includes('implausível')) pts33=20;
+        else pts33=35;
+
+        document.getElementById('ifp31pts').innerText = pts31;
+        document.getElementById('ifp33pts').innerText = pts33;
+        let totalIFP = pts31+pts33;
+        document.getElementById('totalIFP').innerText = totalIFP;
+        document.getElementById('displayIFP').innerText = totalIFP;
+        recalcularRTE();
+    }
+
+    function recalcularRTE() {
+        let rrf = parseFloat(document.getElementById('totalRRF').innerText) || 0;
+        let irh = parseFloat(document.getElementById('totalIRH').innerText) || 0;
+        let ifp = parseFloat(document.getElementById('totalIFP').innerText) || 0;
+        // pesos conforme config (mock fixo)
+        let rte = (rrf * 0.40) + (irh * 0.35) + (ifp * 0.25);
+        rte = Math.round(rte * 10) / 10;
+        document.getElementById('rteFinal').innerText = rte;
+        let ponteiro = Math.min(100, Math.max(0, rte));
+        document.getElementById('riskPointer').style.left = ponteiro + '%';
+
+        let classificacao = '';
+        if (rte <= 25) classificacao = 'Risco Baixo (0–25)';
+        else if (rte <= 50) classificacao = 'Risco Médio (26–50)';
+        else if (rte <= 75) classificacao = 'Risco Alto (51–75)';
+        else classificacao = 'Risco Crítico (76–100)';
+        document.getElementById('classificacaoRisco').innerText = classificacao;
+
+        let rec = '';
+        if (rte > 75) rec = '🚫 Denúncia bloqueada até correção das vulnerabilidades.';
+        else if (rte > 50) rec = '⚠️ Exige revisão obrigatória por promotor não envolvido + justificativa.';
+        else if (rte > 25) rec = '🔎 Recomenda-se revisão por promotor sênior antes do oferecimento.';
+        else rec = '✅ Denúncia pode ser oferecida sem restrições.';
+        document.getElementById('recomendacaoAcao').innerHTML = '🧾 <strong>Recomendação:</strong> ' + rec;
+    }
+
+    function mudarVersao() {
+        let versao = document.getElementById('versaoCEAP').value;
+        let label = document.getElementById('versaoAtualLabel');
+        label.innerText = (versao === 'A' ? 'Versão A (crimes contra a vida)' : 'Versão B (crimes patrimoniais)');
+    }
+
+    // abas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            let tabId = this.getAttribute('data-tab');
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+
+    // listeners para selects e inputs
+    window.onload = function() {
+        document.querySelectorAll('.redflag').forEach(sel => sel.addEventListener('change', atualizarRRF));
+        document.getElementById('irh22').addEventListener('input', atualizarIRH);
+        document.getElementById('irh25').addEventListener('input', atualizarIRH);
+        document.getElementById('irh27').addEventListener('input', atualizarIRH);
+        document.getElementById('ifp31').addEventListener('input', atualizarIFP);
+        document.getElementById('ifp33').addEventListener('input', atualizarIFP);
+        // execução inicial
+        atualizarRRF();
+        atualizarIRH();
+        atualizarIFP();
+        mudarVersao();
+    };
+</script>
+<!-- exemplo de inicialização rápida com valores mock compatíveis com o cenário -->
+</body>
+</html>
